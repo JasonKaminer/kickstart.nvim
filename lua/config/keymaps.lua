@@ -80,3 +80,26 @@ vim.keymap.set("v", "<leader>cx", ":!xmllint --format -<CR>", {
     desc = "Format selected XML with xmllint"
 })
 vim.keymap.set("v", "<leader>cj", ":.!jq .<CR>", { desc = "Format selected JSON" })
+
+-- Debugger hotkeys (nvim-dap). Modules are required lazily so nvim-dap loads on first use.
+vim.keymap.set("n", "<F5>", function() require("dap").continue() end, { desc = "Debug: Continue / Start" })
+vim.keymap.set("n", "<S-F5>", function() require("dap").terminate() end, { desc = "Debug: Terminate" })
+vim.keymap.set("n", "<F9>", function() require("dap").toggle_breakpoint() end, { desc = "Debug: Toggle breakpoint" })
+vim.keymap.set("n", "<F10>", function() require("dap").step_over() end, { desc = "Debug: Step over" })
+vim.keymap.set("n", "<F11>", function() require("dap").step_into() end, { desc = "Debug: Step into" })
+vim.keymap.set("n", "<F12>", function() require("dap").step_out() end, { desc = "Debug: Step out" })
+
+-- Toggle exception breakpoints between none ({}) and all ({"all"}).
+-- nvim-dap only applies these to a live session, so refuse when there is none to keep state in sync.
+local exception_filter_all = false
+vim.keymap.set("n", "<leader>dx", function()
+  local dap = require("dap")
+  local session = dap.session()
+  if not session or not session.capabilities.exceptionBreakpointFilters then
+    vim.notify("Exception breakpoints need an active debug session with adapter support", vim.log.levels.WARN)
+    return
+  end
+  exception_filter_all = not exception_filter_all
+  dap.set_exception_breakpoints(exception_filter_all and { "all" } or {})
+  vim.notify("Exception breakpoints: " .. (exception_filter_all and "all" or "none"), vim.log.levels.INFO)
+end, { desc = "Debug: Toggle exception breakpoints (none/all)" })
