@@ -68,9 +68,12 @@ vim.keymap.set('v', '<leader>f', function()
 end, { desc = 'LSP Format Selection' })
 
 -- Map mouse side button (X1) to jump backward in the jump list (like browser back)
-vim.keymap.set('', '<X1Mouse>', '<C-o>', { noremap = true, silent = true })
+-- Rapid clicks arrive as <2-..>, <3-..>, <4-..>; map each so they don't fall through to visual mode.
 -- Map the other side button (X2) to jump forward
-vim.keymap.set('', '<X2Mouse>', '<C-i>', { noremap = true, silent = true })
+for _, prefix in ipairs({ '', '2-', '3-', '4-' }) do
+  vim.keymap.set({ 'n', 'v', 'o' }, '<' .. prefix .. 'X1Mouse>', '<C-o>', { noremap = true, silent = true })
+  vim.keymap.set({ 'n', 'v', 'o' }, '<' .. prefix .. 'X2Mouse>', '<C-i>', { noremap = true, silent = true })
+end
 
 vim.keymap.set('n', '<MiddleMouse>', '<C-LeftMouse>', { desc = "Middle click to Go to Definition" })
 
