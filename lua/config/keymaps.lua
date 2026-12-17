@@ -10,7 +10,7 @@ vim.keymap.set({ "n", "v" }, "<Del>", '"_x', { noremap = true })
 vim.keymap.set("n", "<C-a>", "ggVG", { desc = "Select all text" })
 
 -- Clear highlights on search when pressing Esc
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR><cmd>match none<CR>")
 
 -- Open diagnostic quickfix list
 vim.keymap.set("n", "<leader>Q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
@@ -76,6 +76,13 @@ for _, prefix in ipairs({ '', '2-', '3-', '4-' }) do
 end
 
 vim.keymap.set('n', '<MiddleMouse>', '<C-LeftMouse>', { desc = "Middle click to Go to Definition" })
+
+-- Double click highlights every occurrence of the word under the cursor
+vim.keymap.set("n", "<2-LeftMouse>", function()
+  local word = vim.fn.escape(vim.fn.expand("<cword>"), "\\")
+  vim.cmd("highlight DoubleClick ctermbg=green guibg=green")
+  vim.cmd("match DoubleClick /\\V\\<" .. word .. "\\>/")
+end, { silent = true, desc = "Highlight word under cursor" })
 
 -- XML format Selection
 vim.keymap.set("v", "<leader>cx", ":!xmllint --format -<CR>", {
